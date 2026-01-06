@@ -1,6 +1,10 @@
-import pygame
-from logger import log_state
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT
+import pygame, sys
+from logger import log_state, log_event
+from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
+from shot import Shot
 
 def main():
     pygame.init()
@@ -9,18 +13,42 @@ def main():
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     print(f"Starting Asteroids with pygame version {pygame.version.ver}")
     print(f"Screen width: {SCREEN_WIDTH}\nScreen height: {SCREEN_HEIGHT}")
+    x = SCREEN_WIDTH / 2
+    y = SCREEN_HEIGHT / 2
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+    shots = pygame.sprite.Group()
+    Player.containers = (updatable, drawable)
+    Shot.containers = (shots, updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable)
+    tommy = Player(x,y)
+    field = AsteroidField()
+
     while True:
         log_state()
-        # Check to quick the game
+        # Check to quit the game
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
+        
         screen.fill("black")
 
+        for item in updatable:
+            item.update(dt)
+        
+        for asteroid in asteroids:
+            if(asteroid.collides_with(tommy)):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
+        
+        for item in drawable:
+            item.draw(screen)
         # This may need to remain last as it refreshes the screen
         pygame.display.flip()
         dt = game_clock.tick(60) / 1000
-        print(dt)
 
 
 if __name__ == "__main__":
